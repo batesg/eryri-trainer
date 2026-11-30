@@ -80,6 +80,8 @@ summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-w
 .setb{min-width:44px;padding:0;border-radius:99px;background:var(--surf2);color:var(--mute);border:1px solid var(--line)}
 .setb.on{background:var(--green);color:var(--bg);border-color:var(--green)}
 .sug{font-size:13px;margin:6px 0 0}
+input.rep{text-align:center;padding:8px 2px;font-weight:600;font-size:16px}
+input.rep.on{background:var(--green-soft);border-color:var(--green)}
 .bar2{height:8px;background:var(--surf2);border-radius:5px;overflow:hidden;margin:8px 0 2px}
 .bar2 i{display:block;height:100%;background:var(--green)}
 </style>
@@ -336,14 +338,14 @@ function viewPlan(){
 const GYM={
  tue:{name:'Tuesday: upper body, core and light legs',mins:45,type:'Upper body',tip:'Keep the leg work at effort 6 or less, so Wednesday\'s hill reps stay fresh.',ex:[
   {id:'t-warm',n:'Warm-up',chk:1,txt:'5 min easy bike or row, then leg swings and bodyweight squats'},
-  {id:'t-pull',n:'Pull-ups or lat pulldown',sn:'Pull-ups',s:3,r:'6-10',w:1,inc:2.5,txt:'Add weight once you hit 10 on every set. Use 0 kg for bodyweight pull-ups.'},
-  {id:'t-bench',n:'Dumbbell bench or push-ups',sn:'DB bench',s:3,r:'8-10',w:1,inc:2,txt:'Weight of each dumbbell.'},
+  {id:'t-pull',n:'Lat pulldown',sn:'Lat pulldown',s:3,r:'6-10',w:1,inc:2.5,txt:'Add weight once you hit 10 on every set.'},
+  {id:'t-bench',n:'Dumbbell chest press',sn:'DB chest press',s:3,r:'8-10',w:1,inc:2,txt:'Weight of each dumbbell.'},
   {id:'t-row',n:'Single-arm dumbbell row',s:3,r:'10 each side',w:1,inc:2},
   {id:'t-ohp',n:'Overhead press',s:3,r:'8',w:1,inc:2},
   {id:'t-step',n:'Step-ups, bodyweight or light',sn:'Step-ups',s:2,r:'10 each leg',w:1,inc:2,txt:'Moderate effort. This is for control, not for tiring your legs.'},
   {id:'t-calf',n:'Calf raise (straight leg)',s:3,r:'12-15',w:1,inc:2.5,txt:'Slow, with a 2-second lower.'},
-  {id:'t-plank',n:'Plank',s:3,r:'40-60 s'},
-  {id:'t-side',n:'Side plank',s:2,r:'30 s each side'}]},
+  {id:'t-plank',n:'Plank',s:3,r:'40-60 s',tick:1,top:0},
+  {id:'t-side',n:'Side plank',s:2,r:'30 s each side',tick:1,top:0}]},
  thu:{name:'Thursday: heavy lower body',mins:55,type:'Legs',tip:'This is the session that builds climbing strength and downhill durability. Stop each set about 2 reps before failing.',ex:[
   {id:'h-warm',n:'Warm-up',chk:1,txt:'5 min easy bike or row, then glute bridges and leg swings'},
   {id:'h-squat',n:'Back or goblet squat',sn:'Squat',s:4,r:'6-8',w:1,inc:2.5,txt:'Heaviest lift of the week.'},
@@ -362,24 +364,32 @@ const saveLifts=()=>save('state','settings',{tired:state.tired||{},routes:state.
 function upLift(date,day,fn){const L={...(state.lifts||{})};const s={...(L[date]||{}),day};s.ex={...(s.ex||{})};L[date]=fn(s)||s;state={...state,lifts:L};return saveLifts()}
 function upEx(date,day,id,fn){return upLift(date,day,s=>{s.ex[id]=fn({...(s.ex[id]||{})})})}
 const tickN=e=>(e&&e.t||[]).filter(Boolean).length;
-function lastLift(id,date){let b=null;for(const d of Object.keys(state.lifts||{})){if(d>=date)continue;const e=((state.lifts[d]||{}).ex||{})[id];if(e&&e.kg>0&&(!b||d>b.d))b={d,kg:e.kg,n:tickN(e)}}return b}
-function liftHist(id){const out=[];for(const d of Object.keys(state.lifts||{}).sort()){const e=((state.lifts[d]||{}).ex||{})[id];if(e&&e.kg>0)out.push({d,kg:e.kg,n:tickN(e)})}return out}
+const repRange=x=>{const m=/^(\d+)(?:-(\d+))?/.exec(x.r)||[];return[+m[1]||0,+(m[2]||m[1])||0]};
+function lastLift(id,date){let b=null;for(const d of Object.keys(state.lifts||{})){if(d>=date)continue;const e=((state.lifts[d]||{}).ex||{})[id];if(e&&e.kg>0&&(!b||d>b.d))b={d,kg:e.kg,n:tickN(e),t:e.t||[]}}return b}
+function liftHist(id){const out=[];for(const d of Object.keys(state.lifts||{}).sort()){const e=((state.lifts[d]||{}).ex||{})[id];if(e&&e.kg>0)out.push({d,kg:e.kg,n:tickN(e),t:e.t||[]})}return out}
+function gymProg(G,sess){const ex=G.ex;return{total:ex.reduce((s,x)=>s+(x.chk?1:x.s),0),done:ex.reduce((s,x)=>{const e=(sess.ex||{})[x.id]||{};return s+(x.chk?(e.ok?1:0):Math.min(x.s,tickN(e)))},0)}}
+function gymBar(){const G=GYM[gDay],p=gymProg(G,(state.lifts||{})[gDate]||{}),t=$('#gbar-t'),i=$('#gbar-i');if(t)t.textContent=p.done+' of '+p.total+' sets done';if(i)i.style.width=(p.total?p.done/p.total*100:0)+'%'}
 function exRow(x,sess,first){
  const e=(sess.ex||{})[x.id]||{},cls='exr'+(first?' first':'');
  if(x.chk){const on=!!e.ok;return `<div class="${cls}"><div class="row sp" style="flex-wrap:nowrap"><div style="min-width:0"><b>${esc(x.n)}</b><div class="small muted">${esc(x.txt)}</div></div><button class="setb${on?' on':''}" data-gw="${x.id}" aria-pressed="${on}" aria-label="${esc(x.n)} done">${on?'✓':''}</button></div></div>`}
- const t=e.t||[];
+ const t=e.t||[],[lo,top]=repRange(x);
  let h=`<div class="${cls}"><div class="row sp" style="flex-wrap:nowrap"><b>${esc(x.n)}</b><span class="pill" style="white-space:nowrap">${x.s} × ${esc(x.r)}</span></div>`;
  if(x.txt)h+=`<div class="small muted">${esc(x.txt)}</div>`;
  let sug=null;
  if(x.w){const L=lastLift(x.id,gDate);
-  if(L){sug=L.n>=x.s?L.kg+x.inc:L.kg;h+=`<p class="sug muted">Last time (${shortD(L.d)}): ${fmtK(L.kg)} kg, ${L.n} of ${x.s} sets. <b style="color:var(--ink)">${L.n>=x.s?'Try '+fmtK(sug)+' kg.':'Stay at '+fmtK(L.kg)+' kg.'}</b></p>`}
+  if(L){const hit=L.n>=x.s&&L.t.slice(0,x.s).every(v=>v>=top);sug=hit?L.kg+x.inc:L.kg;
+   h+=`<p class="sug muted">Last time (${shortD(L.d)}): ${fmtK(L.kg)} kg${L.t.some(v=>v>0)?', reps '+L.t.map(v=>v||0).join(' / '):''}. <b style="color:var(--ink)">${hit?'Try '+fmtK(sug)+' kg.':'Stay at '+fmtK(L.kg)+' kg and aim for '+top+' reps on every set.'}</b></p>`}
   else h+=`<p class="sug muted">First time: pick a weight you could lift 2 or 3 more times.</p>`}
- h+='<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-end">';
- if(x.w)h+=`<div style="width:92px;flex:none"><label for="k-${x.id}">Weight (kg)</label><input id="k-${x.id}" type="number" inputmode="decimal" step="0.5" min="0" data-gk="${x.id}" value="${e.kg!=null?e.kg:''}" placeholder="${sug!=null?fmtK(sug):'kg'}"></div>`;
- h+='<div class="sets">';
- for(let i=0;i<x.s;i++){const on=!!t[i];h+=`<button class="setb${on?' on':''}" data-gt="${x.id}|${i}" aria-pressed="${on}" aria-label="${esc(x.n)} set ${i+1}">${on?'✓':i+1}</button>`}
- h+='</div></div>';
- if(x.w&&sug!=null&&e.kg==null)h+=`<button class="sm ghost" style="margin-top:8px" data-gu="${x.id}|${sug}">Use ${fmtK(sug)} kg</button>`;
+ if(x.w||x.top!==0){h+='<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-end">';
+  if(x.w)h+=`<div style="width:92px;flex:none"><label for="k-${x.id}">Weight (kg)</label><input id="k-${x.id}" type="number" inputmode="decimal" step="0.5" min="0" data-gk="${x.id}" value="${e.kg!=null?e.kg:''}" placeholder="${sug!=null?fmtK(sug):'kg'}"></div>`;
+  if(!x.tick)h+=`<button class="sm ghost" data-gf="${x.id}">All sets at ${top}</button>`;
+  if(x.w&&sug!=null&&e.kg==null)h+=`<button class="sm ghost" data-gu="${x.id}|${sug}">Use ${fmtK(sug)} kg</button>`;
+  h+='</div>'}
+ h+='<div class="sets" style="margin-top:10px">';
+ for(let i=0;i<x.s;i++){
+  if(x.tick){const on=!!t[i];h+=`<button class="setb${on?' on':''}" data-gt="${x.id}|${i}" aria-pressed="${on}" aria-label="${esc(x.n)} set ${i+1}">${on?'✓':i+1}</button>`}
+  else h+=`<div style="width:58px"><label for="r-${x.id}-${i}">Set ${i+1}</label><input id="r-${x.id}-${i}" class="rep${t[i]>0?' on':''}" type="number" inputmode="numeric" min="0" max="99" data-gr="${x.id}|${i}" value="${t[i]>0?t[i]:''}" placeholder="${top}"></div>`}
+ h+='</div>';
  return h+'</div>'}
 function spark(p,name){
  const W=360,H=70,pl=36,pr=10,pt=8,pb=18,v=p.map(x=>x.kg),mn=Math.min(...v),mx=Math.max(...v),pad=mx===mn?2:(mx-mn)*.2,lo=mn-pad,hi=mx+pad;
@@ -393,10 +403,10 @@ function spark(p,name){
 function viewGym(){
  if(!gDay){gDay=gymDefaultDay();gDate=gymDateFor(gDay)}
  const G=GYM[gDay],sess=(state.lifts||{})[gDate]||{},ex=G.ex;
- const total=ex.reduce((s,x)=>s+(x.chk?1:x.s),0),done=ex.reduce((s,x)=>{const e=(sess.ex||{})[x.id]||{};return s+(x.chk?(e.ok?1:0):Math.min(x.s,tickN(e)))},0);
+ const {total,done}=gymProg(G,sess);
  const logged=gym.find(g=>g.id==='gp_'+gDate);
  let h=`<div class="seg"><button data-gd="tue" class="${gDay==='tue'?'on':''}">Tuesday</button><button data-gd="thu" class="${gDay==='thu'?'on':''}">Thursday</button></div>`;
- h+=`<div class="card"><h2 style="font-size:18px">${esc(G.name)}</h2><p class="small muted" style="margin:6px 0 10px">${esc(G.tip)}</p><div class="f" style="margin-bottom:6px"><label for="g-day">Date</label><input id="g-day" type="date" value="${gDate}"></div><div class="row sp small"><span class="muted">${done} of ${total} sets ticked</span>${logged?'<span class="pill g">Logged</span>':''}</div><div class="bar2"><i style="width:${total?done/total*100:0}%"></i></div></div>`;
+ h+=`<div class="card"><h2 style="font-size:18px">${esc(G.name)}</h2><p class="small muted" style="margin:6px 0 10px">${esc(G.tip)}</p><div class="f" style="margin-bottom:6px"><label for="g-day">Date</label><input id="g-day" type="date" value="${gDate}"></div><div class="row sp small"><span class="muted" id="gbar-t">${done} of ${total} sets done</span>${logged?'<span class="pill g">Logged</span>':''}</div><div class="bar2"><i id="gbar-i" style="width:${total?done/total*100:0}%"></i></div></div>`;
  h+='<div class="card" style="padding-top:8px;padding-bottom:6px">'+ex.map((x,i)=>exRow(x,sess,i===0)).join('')+'</div>';
  const mins=sess.mins!=null?sess.mins:(logged?logged.mins:G.mins),rpe=sess.rpe!=null?sess.rpe:(logged?logged.rpe:6);
  h+=`<div class="card"><h2>Finish</h2><div class="small muted" style="margin-bottom:10px">Adds this session to your log, so the Week tab and the run adjustments can see it.</div><div class="f2 f"><div><label for="gf-min">Minutes</label><input id="gf-min" type="number" inputmode="numeric" value="${mins}"></div><div><label for="gf-rpe">How hard: <span id="gf-rpev">${rpe}</span>/10</label><input id="gf-rpe" type="range" min="1" max="10" value="${rpe}"></div></div><button id="gf-save" style="width:100%">${logged?'Update my log entry':'Finish and add to my log'}</button></div>`;
@@ -405,9 +415,9 @@ function viewGym(){
  h+=`<div class="card"><h2>Progress</h2>`;
  if(!rows.length)h+='<div class="small muted">Weights you enter will show up here as charts, one per exercise.</div>';
  else rows.forEach(({x,p})=>{const last=p[p.length-1],best=Math.max(...p.map(q=>q.kg)),gain=last.kg-p[0].kg;
-  h+=`<div class="item" style="display:block"><div class="row sp"><b>${esc(x.n)}</b><span class="small muted">${p.length} session${p.length===1?'':'s'}</span></div><div class="nums" style="margin:4px 0"><div><span class="lbl">Now</span><br><b>${fmtK(last.kg)} kg</b></div><div><span class="lbl">Best</span><br><b>${fmtK(best)} kg</b></div>${p.length>1?`<div><span class="lbl">Since start</span><br><b>${gain>=0?'+':''}${fmtK(gain)} kg</b></div>`:''}</div>${spark(p,x.n)}</div>`});
+  h+=`<div class="item" style="display:block"><div class="row sp"><b>${esc(x.n)}</b><span class="small muted">${p.length} session${p.length===1?'':'s'}</span></div><div class="nums" style="margin:4px 0"><div><span class="lbl">Now</span><br><b>${fmtK(last.kg)} kg</b></div><div><span class="lbl">Best</span><br><b>${fmtK(best)} kg</b></div>${last.t.some(v=>v>0)?`<div><span class="lbl">Last reps</span><br><b>${last.t.slice(0,x.s).map(v=>v||0).join('/')}</b></div>`:''}${p.length>1?`<div><span class="lbl">Since start</span><br><b>${gain>=0?'+':''}${fmtK(gain)} kg</b></div>`:''}</div>${spark(p,x.n)}</div>`});
  h+='</div>';
- h+=`<div class="card"><details style="border:0;padding:0"><summary>How the weights work</summary><ul class="small muted" style="margin:8px 0 0;padding-left:18px"><li>Tick a set when you finish it at the target reps.</li><li>Finish every set at your weight and the app suggests adding about 2.5 kg (2 kg for dumbbells) next time.</li><li>Miss a set and it suggests staying at the same weight.</li><li>Weeks 1 to 4: keep everything at effort 6 or 7 while your body adjusts.</li><li>From about week 15 (February): cut Thursday to squats, step-downs and one more exercise.</li><li>Last 3 weeks before the race: drop the squats and lower the volume. No new exercises.</li><li>If Thursday leaves your legs too sore for Friday, drop the squat to 3 sets. Do not skip the run.</li></ul></details></div>`;
+ h+=`<div class="card"><details style="border:0;padding:0"><summary>How the weights work</summary><ul class="small muted" style="margin:8px 0 0;padding-left:18px"><li>Enter the weight, then the reps you managed on each set. "All sets at 8" fills them in when you hit the target.</li><li>Hit the top of the rep range on every set and the app suggests adding about 2.5 kg (2 kg for dumbbells) next time.</li><li>Fall short and it suggests staying at the same weight until you hit the top reps.</li><li>Weeks 1 to 4: keep everything at effort 6 or 7 while your body adjusts.</li><li>From about week 15 (February): cut Thursday to squats, step-downs and one more exercise.</li><li>Last 3 weeks before the race: drop the squats and lower the volume. No new exercises.</li><li>If Thursday leaves your legs too sore for Friday, drop the squat to 3 sets. Do not skip the run.</li></ul></details></div>`;
  $('#view').innerHTML=h}
 
 /* ---------- router ---------- */
@@ -428,10 +438,11 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-gd]')){gDay=el.dataset.gd;gDate=gymDateFor(gDay);viewGym();return}
  if(el=q('[data-gymplan]')){gDate=el.dataset.gymplan;gDay=pd(gDate).getDay()===4?'thu':'tue';e.preventDefault();if(tab()==='gym')viewGym();else location.hash='gym';return}
  if(el=q('[data-gt]')){const [id,i]=el.dataset.gt.split('|'),n=GYM[gDay].ex.find(x=>x.id===id).s;await upEx(gDate,gDay,id,o=>{const t=(o.t||[]).slice();while(t.length<n)t.push(0);t[+i]=t[+i]?0:1;o.t=t;return o});viewGym();return}
+ if(el=q('[data-gf]')){const id=el.dataset.gf,x=GYM[gDay].ex.find(y=>y.id===id);await upEx(gDate,gDay,id,o=>{o.t=Array(x.s).fill(repRange(x)[1]);return o});viewGym();return}
  if(el=q('[data-gw]')){const id=el.dataset.gw;await upEx(gDate,gDay,id,o=>{o.ok=!o.ok;return o});viewGym();return}
  if(el=q('[data-gu]')){const [id,v]=el.dataset.gu.split('|');await upEx(gDate,gDay,id,o=>{o.kg=+v;return o});viewGym();return}
  if(q('#gf-save')){const G=GYM[gDay],s=(state.lifts||{})[gDate]||{},mins=parseFloat($('#gf-min').value)||G.mins,rpe=+$('#gf-rpe').value||6;
-  const notes=G.ex.filter(x=>!x.chk).map(x=>{const e=(s.ex||{})[x.id]||{},n=tickN(e);return (n||e.kg>0)?(x.sn||x.n)+(e.kg>0?' '+fmtK(e.kg)+' kg':'')+' x'+n:null}).filter(Boolean).join(', ');
+  const notes=G.ex.filter(x=>!x.chk).map(x=>{const e=(s.ex||{})[x.id]||{},n=tickN(e);return (n||e.kg>0)?(x.sn||x.n)+(e.kg>0?' '+fmtK(e.kg)+' kg':'')+(x.tick?' x'+n:' '+(e.t||[]).slice(0,x.s).map(v=>v||0).join('/')):null}).filter(Boolean).join(', ');
   const id='gp_'+gDate,rec={date:gDate,type:G.type,mins,rpe,notes,src:'plan'};
   gym=[...gym.filter(x=>x.id!==id),{id,...rec}];await save('gym',id,rec);toast('Added to your log');viewGym();return}
  if(el=q('[data-r]')){chartRange=+el.dataset.r;viewCharts();return}
@@ -461,6 +472,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='g-rpe')$('#rpev').textContent=el.value;
  if(el.id==='gf-rpe'){$('#gf-rpev').textContent=el.value;upLift(gDate,gDay,s=>{s.rpe=+el.value})}
  if(el.id==='gf-min'){const n=parseFloat(el.value);upLift(gDate,gDay,s=>{if(n>0)s.mins=n;else delete s.mins})}
+ if(el.dataset&&el.dataset.gr){const [id,i]=el.dataset.gr.split('|'),n=GYM[gDay].ex.find(x=>x.id===id).s,v=Math.max(0,parseInt(el.value)||0);el.classList.toggle('on',v>0);upEx(gDate,gDay,id,o=>{const t=(o.t||[]).slice();while(t.length<n)t.push(0);t[+i]=v;o.t=t;return o});gymBar()}
  if(el.dataset&&el.dataset.gk){const n=parseFloat(el.value);upEx(gDate,gDay,el.dataset.gk,o=>{if(isFinite(n)&&n>=0)o.kg=n;else delete o.kg;return o})}});
 document.addEventListener('change',e=>{if(e.target.id==='g-day'&&e.target.value){gDate=e.target.value;viewGym()}});
 
