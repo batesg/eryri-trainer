@@ -2,10 +2,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-:root{--bg:#f3f2ec;--surf:#fff;--surf2:#ebe9e0;--ink:#1c2321;--mute:#5d6762;--line:#dcd9cd;--accent:#b8501a;--accent-ink:#fff;--green:#2f6b4f;--green-soft:#d5e6dc;--warn:#9a6a00;--warn-soft:#f6e8c3;--bad:#a63a2b;--plan:#8a948f;
+:root{--bg:#f3f2ec;--surf:#fff;--surf2:#ebe9e0;--ink:#1c2321;--mute:#5d6762;--line:#dcd9cd;--accent:#b8501a;--accent-ink:#fff;--green:#2f6b4f;--green-soft:#d5e6dc;--warn:#9a6a00;--warn-soft:#f6e8c3;--bad:#a63a2b;--plan:#8a948f;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#6250d6;--s5:#008300;
 --fh:'Space Grotesk',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--surf:#18201d;--surf2:#222c28;--ink:#e8ebe7;--mute:#9aa6a0;--line:#2e3a35;--accent:#e68a52;--accent-ink:#1a1008;--green:#6fbf98;--green-soft:#1f3a2e;--warn:#e3b64d;--warn-soft:#3a3016;--bad:#e8806f;--plan:#7d8a84;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101614;--surf:#18201d;--surf2:#222c28;--ink:#e8ebe7;--mute:#9aa6a0;--line:#2e3a35;--accent:#e68a52;--accent-ink:#1a1008;--green:#6fbf98;--green-soft:#1f3a2e;--warn:#e3b64d;--warn-soft:#3a3016;--bad:#e8806f;--plan:#7d8a84;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--surf:#18201d;--surf2:#222c28;--ink:#e8ebe7;--mute:#9aa6a0;--line:#2e3a35;--accent:#e68a52;--accent-ink:#1a1008;--green:#6fbf98;--green-soft:#1f3a2e;--warn:#e3b64d;--warn-soft:#3a3016;--bad:#e8806f;--plan:#7d8a84;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#9085e9;--s5:#0ca30c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101614;--surf:#18201d;--surf2:#222c28;--ink:#e8ebe7;--mute:#9aa6a0;--line:#2e3a35;--accent:#e68a52;--accent-ink:#1a1008;--green:#6fbf98;--green-soft:#1f3a2e;--warn:#e3b64d;--warn-soft:#3a3016;--bad:#e8806f;--plan:#7d8a84;--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#9085e9;--s5:#0ca30c;color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 96px}
 *{box-sizing:border-box}
 h1,h2,h3{font-family:var(--fh);margin:0;text-wrap:balance}
@@ -81,6 +81,14 @@ summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-w
 .setb{min-width:44px;padding:0;border-radius:99px;background:var(--surf2);color:var(--mute);border:1px solid var(--line)}
 .setb.on{background:var(--green);color:var(--bg);border-color:var(--green)}
 .sug{font-size:13px;margin:6px 0 0}
+button.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:99px;padding:6px 13px;min-height:40px;font-size:13px}
+button.chip i{width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--c)}
+button.chip.off{background:var(--surf2);color:var(--mute)}
+button.chip.off i{background:transparent}
+table.st{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.st th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:left;padding:4px 6px 4px 0}
+table.st td{padding:6px 6px 6px 0;border-top:1px solid var(--line)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 input.rep{text-align:center;padding:8px 2px;font-weight:600;font-size:16px}
 input.rep.on{background:var(--green-soft);border-color:var(--green)}
 .bar2{height:8px;background:var(--surf2);border-radius:5px;overflow:hidden;margin:8px 0 2px}
@@ -96,6 +104,7 @@ input.rep.on{background:var(--green-soft);border-color:var(--green)}
 <a href="#week" data-t="week"><svg viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Week</a>
 <a href="#log" data-t="log"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log</a>
 <a href="#gym" data-t="gym"><svg viewBox="0 0 24 24"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg>Gym</a>
+<a href="#compare" data-t="compare"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-8 4 5"/></svg>Compare</a>
 <a href="#charts" data-t="charts"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Charts</a>
 <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>Plan</a>
 </nav>
@@ -289,6 +298,7 @@ function buildForm(){
  <div class="f"><label>Time (hours, minutes, seconds)</label><div class="f3"><input id="f-h" type="number" inputmode="numeric" min="0" placeholder="h"><input id="f-m" type="number" inputmode="numeric" min="0" max="59" placeholder="min"><input id="f-s" type="number" inputmode="numeric" min="0" max="59" placeholder="sec"></div></div>
  <div class="f"><label for="f-hr">Average heart rate (optional)</label><input id="f-hr" type="number" inputmode="numeric" placeholder="155"></div>
  <div class="f"><label for="f-route">Route</label><select id="f-route">${ROUTES.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+ <div class="f"><label for="f-kind">Run type</label><select id="f-kind"><option value="">Auto (from the plan)</option><option value="easy">Easy</option><option value="hills">Hill session</option><option value="long">Long run</option><option value="other">Other</option></select></div>
  <div class="f"><label for="f-notes">Notes (optional)</label><input id="f-notes" type="text" placeholder="Muddy, legs heavy"></div>
  <button id="save" style="width:100%">Save run</button>`:`
  <div class="f"><label for="g-paste">Paste a workout from Strong (optional)</label><textarea id="g-paste" rows="3" placeholder="Morning Workout&#10;Wednesday, 27 August 2025 at 6:52 am&#10;Squat (Barbell)&#10;Set 1: 20 kg × 12 reps"></textarea><button class="sm ghost" id="strongfill" style="margin-top:6px">Fill the form from it</button></div>
@@ -299,9 +309,9 @@ function buildForm(){
  <button id="save" style="width:100%">Save gym session</button>`}</div>`}
 function renderList(){
  const el=$('#loglist');if(!el)return;
- const items=[...runs.map(r=>({k:'runs',id:r.id,date:r.date,a:`${r.km.toFixed(1)} km · ${Math.round(r.climb)} m · ${hm(r.secs)}`,b:`${pace(r.secs,r.km)}/km${r.hr?' · '+Math.round(r.hr)+' bpm':''}`,c:r.route||''})),
+ const items=[...runs.map(r=>({k:'runs',id:r.id,date:r.date,a:`${r.km.toFixed(1)} km · ${Math.round(r.climb)} m · ${hm(r.secs)}`,b:`${pace(r.secs,r.km)}/km${r.hr?' · '+Math.round(r.hr)+' bpm':''}`,c:r.route||'',kind:runKind(r),reps:r.reps?r.reps.length:0})),
   ...gym.map(g=>({k:'gym',id:g.id,date:g.date,a:`${g.type}, ${g.mins} min`,b:`Effort ${g.rpe}/10${g.hr?' · '+Math.round(g.hr)+' bpm':''}`,c:g.notes||''}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
- el.innerHTML=`<div class="card"><h2>Recent</h2>${items.length?items.map(i=>`<div class="item"><div style="min-width:0"><div class="lbl">${nice(i.date)}</div><b>${esc(i.a)}</b><div class="small muted">${esc(i.b)}${i.c?' · '+esc(i.c):''}</div></div><button class="sm ghost" data-del="${i.k}/${i.id}" style="align-self:center">Delete</button></div>`).join(''):'<div class="empty">Nothing logged yet.</div>'}</div>`}
+ el.innerHTML=`<div class="card"><h2>Recent</h2>${items.length?items.map(i=>`<div class="item"><div style="min-width:0"><div class="lbl">${nice(i.date)}</div><b>${esc(i.a)}</b><div class="small muted">${esc(i.b)}${i.c?' · '+esc(i.c):''}</div>${i.k==='runs'?`<select data-kind="${i.id}" aria-label="Run type" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px;margin-top:6px">${Object.keys(KINDS).map(k=>`<option value="${k}"${i.kind===k?' selected':''}>${KINDS[k]}</option>`).join('')}</select>${i.reps?' <span class="small muted">'+i.reps+' reps found</span>':''}`:''}</div><button class="sm ghost" data-del="${i.k}/${i.id}" style="align-self:center">Delete</button></div>`).join(''):'<div class="empty">Nothing logged yet.</div>'}</div>`}
 
 function viewCharts(){
  const ms=weeksList(),cw=mondayOf(today());
@@ -424,12 +434,114 @@ function viewGym(){
  h+=`<div class="card"><details style="border:0;padding:0"><summary>How the weights work</summary><ul class="small muted" style="margin:8px 0 0;padding-left:18px"><li>Enter the weight, then the reps you managed on each set. "All sets at 8" fills them in when you hit the target.</li><li>Hit the top of the rep range on every set and the app suggests adding about 2.5 kg (2 kg for dumbbells) next time.</li><li>Fall short and it suggests staying at the same weight until you hit the top reps.</li><li>Weeks 1 to 4: keep everything at effort 6 or 7 while your body adjusts.</li><li>From about week 15 (February): cut Thursday to squats, step-downs and one more exercise.</li><li>Last 3 weeks before the race: drop the squats and lower the volume. No new exercises.</li><li>If Thursday leaves your legs too sore for Friday, drop the squat to 3 sets. Do not skip the run.</li></ul></details></div>`;
  $('#view').innerHTML=h}
 
+/* ---------- run kinds and metrics ---------- */
+const KINDS={easy:'Easy',hills:'Hills',long:'Long',other:'Other'};
+const HILL_SPLIT=650;
+function planRow(date){return PLAN.plan.find(x=>x.d===date)||PLAN.plan.find(x=>Math.abs(diff(x.d,date))===1)}
+function runKind(r){if(r.kind&&KINDS[r.kind])return r.kind;const p=planRow(r.date);
+ if(p&&p.t!=='RACE'){if(/hill/i.test(p.t))return 'hills';if(/long/i.test(p.t))return 'long';return 'easy'}
+ if(r.reps&&r.reps.length>=5&&r.km<=12)return 'hills';if(r.km>=14)return 'long';return 'easy'}
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const CM=[
+ {k:'spd',n:'Speed',c:'var(--s1)',f:r=>r.secs?r.km/(r.secs/3600):null,fmt:v=>v.toFixed(1)+' km/h',dp:1,u:'km/h',good:1},
+ {k:'hr',n:'Heart rate',c:'var(--s2)',f:r=>r.hr>0?r.hr:null,fmt:v=>Math.round(v)+' bpm',dp:0,u:'bpm',good:-1},
+ {k:'eff',n:'Efficiency',c:'var(--s3)',f:r=>r.hr>0&&r.secs?((r.km+r.climb/100)*1000/(r.secs/60))/r.hr:null,fmt:v=>v.toFixed(2)+' m/beat',dp:2,u:'m/beat',good:1},
+ {k:'km',n:'Distance',c:'var(--s4)',f:r=>r.km,fmt:v=>v.toFixed(1)+' km',dp:1,u:'km',good:0},
+ {k:'cl',n:'Climb',c:'var(--s5)',f:r=>r.climb,fmt:v=>Math.round(v)+' m',dp:0,u:'m',good:0}];
+const HM=[
+ {k:'spd',n:'Speed up',c:'var(--s1)',fmt:v=>v.toFixed(1)+' km/h',dp:1,u:'km/h',good:1},
+ {k:'hr',n:'Heart rate',c:'var(--s2)',fmt:v=>Math.round(v)+' bpm',dp:0,u:'bpm',good:-1},
+ {k:'vam',n:'Climb rate',c:'var(--s3)',fmt:v=>Math.round(v)+' m/h',dp:0,u:'m/h',good:1},
+ {k:'t',n:'Time per rep',c:'var(--s4)',fmt:v=>mmss(v),dp:0,u:'s',good:-1}];
+let cmpKind='easy',cmpOn={spd:1,hr:1},cmpSmooth=false,cmpSel=null,hlSide='all',hlOn={spd:1,hr:1},hlSel=null;
+function lineChart(o){
+ const pts=o.pts,n=pts.length,W=360,H=200,pl=10,pr=10,pt=12,pb=22;
+ const T=p=>pd(p.date).getTime(),t0=T(pts[0]),t1=T(pts[n-1]);
+ const X=p=>n===1||t1===t0?(pl+W-pr)/2:pl+(W-pl-pr)*((T(p)-t0)/(t1-t0));
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">`;
+ [0,.5,1].forEach(f=>{const y=pt+(H-pt-pb)*f;s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`});
+ s+=`<text x="${pl}" y="${pt-2}">higher</text><text x="${pl}" y="${H-pb-4}">lower</text>`;
+ const ticks=n===1?[0]:[0,1/3,2/3,1];
+ ticks.forEach((f,i)=>{const d=new Date(t0+(t1-t0)*f),x=pl+(W-pl-pr)*f;s+=`<text x="${x}" y="${H-4}" text-anchor="${i===0&&n>1?'start':i===ticks.length-1&&n>1?'end':'middle'}">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
+ o.series.forEach(se=>{
+  const vals=pts.map(p=>p.v[se.k]),ok=vals.filter(v=>v!=null);if(!ok.length)return;
+  const mn=Math.min(...ok),mx=Math.max(...ok),pad=(mx-mn)*.08||1;
+  const Y=v=>pt+(H-pt-pb)*(1-(v-(mn-pad))/((mx+pad)-(mn-pad)));
+  let lv=vals;
+  if(o.smooth)lv=vals.map((v,i)=>{if(v==null)return null;const w=vals.slice(Math.max(0,i-2),i+1).filter(x=>x!=null);return avg(w)});
+  let seg=[];const flush=()=>{if(seg.length>1)s+=`<polyline class="ln" style="stroke:${se.c}" points="${seg.join(' ')}"/>`;seg=[]};
+  lv.forEach((v,i)=>{if(v==null){flush();return}seg.push(X(pts[i])+','+Y(v))});flush();
+  vals.forEach((v,i)=>{if(v==null)return;s+=`<circle class="dot" style="fill:${se.c};${o.smooth?'opacity:.55':''}" cx="${X(pts[i])}" cy="${Y(v)}" r="${o.sel===i?6:4}"/>`})});
+ if(o.sel!=null&&pts[o.sel]){const x=X(pts[o.sel]);s+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`}
+ pts.forEach((p,i)=>{const x=X(p),prev=i?X(pts[i-1]):x-30,next=i<n-1?X(pts[i+1]):x+30,w=Math.max(16,Math.min(x-prev,next-x));
+  s+=`<rect x="${x-w/2}" y="0" width="${w}" height="${H-pb}" fill="transparent" data-${o.hit}="${i}"/>`});
+ return s+'</svg>'}
+function sumTable(pts,series){
+ const rows=series.map(se=>{const v=pts.map(p=>p.v[se.k]).filter(x=>x!=null);if(v.length<2)return '';
+  const m=v.length>=6?3:1,a=avg(v.slice(0,m)),b=avg(v.slice(-m)),ch=b-a,f=x=>x.toFixed(se.dp),good=se.good?(ch*se.good>0?'g':ch*se.good<0?'w':''):'';
+  return `<tr><td><i class="sw" style="background:${se.c}"></i>${esc(se.n)}</td><td>${f(a)}</td><td>${f(b)}</td><td><span class="pill ${good}">${ch>0?'▲':ch<0?'▼':'='} ${Math.abs(ch).toFixed(se.dp)} ${se.u}</span></td></tr>`}).join('');
+ return rows?`<div style="overflow-x:auto"><table class="st"><thead><tr><th></th><th>Start</th><th>Now</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></div><div class="small muted">Start and Now are averages of the first and last 3 points once you have 6 or more.</div>`:''}
+function chips(list,on,attr){return `<div class="row" style="gap:8px;margin:2px 0 10px">${list.map(se=>`<button class="chip${on[se.k]?'':' off'}" style="--c:${se.c}" data-${attr}="${se.k}" aria-pressed="${!!on[se.k]}"><i></i>${esc(se.n)}</button>`).join('')}</div>`}
+function viewCompare(){
+ const rs=runs.filter(r=>r.secs>0&&r.km>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const sel=cmpKind==='all'?rs:rs.filter(r=>runKind(r)===cmpKind);
+ const pts=sel.map(r=>{const v={};CM.forEach(m=>{v[m.k]=m.f(r)});return{date:r.date,r,v}});
+ const act=CM.filter(m=>cmpOn[m.k]);
+ let h=`<div class="seg">${[['easy','Easy'],['hills','Hills'],['long','Long'],['all','All']].map(([k,n])=>`<button data-ck="${k}" class="${cmpKind===k?'on':''}">${n}</button>`).join('')}</div>`;
+ h+=`<div class="card"><h2>Compare over time</h2><div class="small muted" style="margin-bottom:8px">Switch lines on and off. Each line is scaled to its own range, so you see its shape. Tap the chart for the real numbers.</div>${chips(CM,cmpOn,'cm')}`;
+ if(pts.length<2)h+=`<div class="empty">${pts.length?'One run so far. Log one more and the lines will appear.':'No '+(cmpKind==='all'?'':KINDS[cmpKind].toLowerCase()+' ')+'runs yet.'}</div>`;
+ else if(!act.length)h+='<div class="empty">Switch at least one line on.</div>';
+ else{h+=lineChart({pts,series:act,sel:cmpSel,smooth:cmpSmooth,hit:'ci',label:'Comparison of '+act.map(a=>a.n).join(', ')+' over '+pts.length+' runs'});
+  h+=`<div class="row sp" style="margin:6px 0 4px"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cm-smooth" style="width:20px;min-height:20px"${cmpSmooth?' checked':''}>Smooth (3-run average)</label><span class="small muted">${pts.length} runs</span></div>`;
+  const p=pts[cmpSel!=null&&pts[cmpSel]?cmpSel:pts.length-1],r=p.r;
+  h+=`<div class="gymrow"><b>${nice(r.date)}</b> · ${KINDS[runKind(r)]}<br>${r.km.toFixed(1)} km, ${Math.round(r.climb)} m, ${hm(r.secs)} · ${pace(r.secs,r.km)}/km · ${p.v.spd.toFixed(1)} km/h${r.hr?' · '+Math.round(r.hr)+' bpm · '+p.v.eff.toFixed(2)+' m/beat':''}</div>`;
+  h+=sumTable(pts,act)}
+ h+='<details style="border:0;padding:8px 0 0"><summary class="small">What efficiency means</summary><p class="small muted" style="margin:6px 0 0">Efficiency is how many metres you cover per heartbeat, with climbing counted as extra distance. If it rises, you are getting fitter: either faster at the same heart rate, or the same speed with a lower heart rate. Compare easy runs on similar routes for the cleanest read.</p></details></div>';
+ /* hills */
+ const hs=rs.filter(r=>runKind(r)==='hills'),withReps=hs.filter(r=>r.reps&&r.reps.length),noReps=hs.length-withReps.length;
+ const rep=x=>({t:x[0],d:x[1],g:x[2],hr:x[3],mx:x[4],side:x[1]>=HILL_SPLIT?'long':'short'});
+ const sess=withReps.map(r=>{const rp=r.reps.map(rep).filter(x=>hlSide==='all'||x.side===hlSide);return rp.length?{r,rp}:null}).filter(Boolean);
+ const hp=sess.map(({r,rp})=>({date:r.date,r,rp,v:{spd:avg(rp.map(x=>x.d/x.t*3.6)),hr:avg(rp.map(x=>x.hr)),vam:avg(rp.map(x=>x.g/x.t*3600)),t:avg(rp.map(x=>x.t))}}));
+ const hact=HM.filter(m=>hlOn[m.k]);
+ h+=`<div class="card"><h2>Hill reps</h2><div class="small muted" style="margin-bottom:8px">Each point is one hill session, averaged over its reps up the hill. Fitter means faster up with a lower heart rate.</div>`;
+ h+=`<div class="seg" style="margin-bottom:10px">${[['all','Both sides'],['long','Long side'],['short','Short side']].map(([k,n])=>`<button data-hs="${k}" class="${hlSide===k?'on':''}">${n}</button>`).join('')}</div>`;
+ h+=chips(HM,hlOn,'hm');
+ if(!hp.length)h+=`<div class="empty">${hs.length?'No rep data yet.':'No hill sessions yet.'}</div>`;
+ else if(hp.length<2)h+='<div class="small muted" style="margin:6px 0">One session so far. After the next hill session the lines will appear.</div>';
+ else if(!hact.length)h+='<div class="empty">Switch at least one line on.</div>';
+ else h+=lineChart({pts:hp,series:hact,sel:hlSel,hit:'hi',label:'Hill rep trends over '+hp.length+' sessions'});
+ if(noReps)h+=`<div class="note" style="margin:10px 0 0">${noReps} hill session${noReps===1?' has':'s have'} no rep data. Open Log, then Run, and import that session's Garmin file again to add it.</div>`;
+ if(hp.length){const i=hlSel!=null&&hp[hlSel]?hlSel:hp.length-1,p=hp[i];
+  h+=`<div style="margin-top:12px"><span class="lbl">${nice(p.date)} · ${p.rp.length} rep${p.rp.length===1?'':'s'}</span>`;
+  h+=`<table class="st" style="margin-top:6px"><thead><tr><th>Rep</th><th>Side</th><th>Time</th><th>Climb</th><th>HR</th><th></th></tr></thead><tbody>${p.rp.map(x=>{const oi=p.r.reps.findIndex(q=>q[0]===x.t&&q[1]===x.d&&q[3]===x.hr);return `<tr><td>${p.rp.indexOf(x)+1}</td><td>${x.side==='long'?'Long':'Short'}</td><td>${mmss(x.t)}</td><td>${Math.round(x.g)} m</td><td>${x.hr}/${x.mx}</td><td><button class="sm ghost" style="min-height:30px;padding:2px 8px" data-rm="${p.r.id}|${oi}" aria-label="Remove rep ${p.rp.indexOf(x)+1}">✕</button></td></tr>`}).join('')}</tbody></table><div class="small muted">HR shows average and highest. Remove a rep if it was a warm-up or cool-down climb.</div></div>`;
+  if(hp.length>1)h+=`<div style="margin-top:10px">${sumTable(hp,hact)}</div>`}
+ $('#view').innerHTML=h+'</div>'}
+function detectReps(recs,H){H=H||5;
+ const n=recs.length;if(n<120)return[];
+ const t0=recs[0][0],ts=recs.map(r=>r[0]-t0),alt=recs.map(r=>r[2]);
+ const sm=alt.map((_,i)=>{let s=0,c=0;for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){s+=alt[j];c++}return s/c});
+ const piv=[];let lo=0,hi=0,tr=0;
+ for(let i=0;i<n;i++){const a=sm[i];
+  if(tr===0){if(a>sm[lo]+H){piv.push(lo);tr=1;hi=i}else if(a<sm[hi]-H){piv.push(hi);tr=-1;lo=i}else{if(a<sm[lo])lo=i;if(a>sm[hi])hi=i}}
+  else if(tr===1){if(a>sm[hi])hi=i;else if(sm[hi]-a>=H){piv.push(hi);tr=-1;lo=i}}
+  else{if(a<sm[lo])lo=i;else if(a-sm[lo]>=H){piv.push(lo);tr=1;hi=i}}}
+ piv.push(tr===1?hi:lo);
+ const out=[];
+ for(let k=0;k+1<piv.length;k++){const a=piv[k],b=piv[k+1];if(sm[b]<=sm[a])continue;
+  const g=sm[b]-sm[a],t=ts[b]-ts[a],d=recs[b][1]-recs[a][1];let sh=0,c=0,mx=0;
+  for(let j=a;j<=b;j++){const h=recs[j][3];if(h){sh+=h;c++;if(h>mx)mx=h}}
+  if(g>=18&&t>=45&&t<=700&&d>=200&&g/d>=.025&&c)out.push([Math.round(t),Math.round(d),Math.round(g*10)/10,Math.round(sh/c),mx])}
+ if(out.length>=4){const gs=out.map(x=>x[2]).sort((x,y)=>x-y),med=gs[Math.floor(gs.length/2)];
+  if(out[out.length-1][2]<.8*med)out.pop();if(out.length&&out[0][2]<.8*med)out.shift()}
+ return out}
+
 /* ---------- router ---------- */
-const TABS=['week','log','gym','charts','plan'];
+const TABS=['week','log','gym','compare','charts','plan'];
 function tab(){const t=location.hash.slice(1);return TABS.includes(t)?t:'week'}
 function render(){
  const t=tab();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
- if(t!=='log')({week:viewWeek,gym:viewGym,charts:viewCharts,plan:viewPlan})[t]();else viewLog();
+ if(t!=='log')({week:viewWeek,gym:viewGym,compare:viewCompare,charts:viewCharts,plan:viewPlan})[t]();else viewLog();
  const left=diff(RACE,today());$('#cd').textContent=Math.max(0,left)}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
 
@@ -439,6 +551,13 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-log]')){prefill=el.dataset.log;logMode='run';location.hash='log';if($('#logform'))buildForm();return}
  if(el=q('[data-gym]')){prefill=el.dataset.gym;logMode='gym';e.preventDefault();location.hash='log';if($('#logform'))buildForm();return}
  if(el=q('[data-m]')){logMode=el.dataset.m;buildForm();return}
+ if(el=q('[data-ck]')){cmpKind=el.dataset.ck;cmpSel=null;viewCompare();return}
+ if(el=q('[data-cm]')){cmpOn={...cmpOn,[el.dataset.cm]:!cmpOn[el.dataset.cm]};viewCompare();return}
+ if(el=q('[data-ci]')){cmpSel=+el.dataset.ci;viewCompare();return}
+ if(el=q('[data-hs]')){hlSide=el.dataset.hs;hlSel=null;viewCompare();return}
+ if(el=q('[data-hm]')){hlOn={...hlOn,[el.dataset.hm]:!hlOn[el.dataset.hm]};viewCompare();return}
+ if(el=q('[data-hi]')){hlSel=+el.dataset.hi;viewCompare();return}
+ if(el=q('[data-rm]')){const [id,i]=el.dataset.rm.split('|'),r=runs.find(x=>x.id===id);if(r&&r.reps){const nr={...r,reps:r.reps.filter((_,k)=>k!==+i)},{id:_i,...rc}=nr;runs=runs.map(x=>x.id===id?nr:x);await save('runs',id,rc);viewCompare()}return}
  if(el=q('[data-gd]')){gDay=el.dataset.gd;gDate=gymDateFor(gDay);viewGym();return}
  if(el=q('[data-gymplan]')){gDate=el.dataset.gymplan;gDay=pd(gDate).getDay()===4?'thu':'tue';e.preventDefault();if(tab()==='gym')viewGym();else location.hash='gym';return}
  if(el=q('[data-gt]')){const [id,i]=el.dataset.gt.split('|'),n=GYM[gDay].ex.find(x=>x.id===id).s;await upEx(gDate,gDay,id,o=>{const t=(o.t||[]).slice();while(t.length<n)t.push(0);t[+i]=t[+i]?0:1;o.t=t;return o});viewGym();return}
@@ -478,11 +597,14 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='g-rpe')$('#r
  if(el.id==='gf-min'){const n=parseFloat(el.value);upLift(gDate,gDay,s=>{if(n>0)s.mins=n;else delete s.mins})}
  if(el.dataset&&el.dataset.gr){const [id,i]=el.dataset.gr.split('|'),n=GYM[gDay].ex.find(x=>x.id===id).s,v=Math.max(0,parseInt(el.value)||0);el.classList.toggle('on',v>0);upEx(gDate,gDay,id,o=>{const t=(o.t||[]).slice();while(t.length<n)t.push(0);t[+i]=v;o.t=t;return o});gymBar()}
  if(el.dataset&&el.dataset.gk){const n=parseFloat(el.value);upEx(gDate,gDay,el.dataset.gk,o=>{if(isFinite(n)&&n>=0)o.kg=n;else delete o.kg;return o})}});
-document.addEventListener('change',e=>{if(e.target.id==='g-day'&&e.target.value){gDate=e.target.value;viewGym()}});
+document.addEventListener('change',async e=>{const el=e.target;
+ if(el.id==='g-day'&&el.value){gDate=el.value;viewGym()}
+ else if(el.id==='cm-smooth'){cmpSmooth=el.checked;viewCompare()}
+ else if(el.dataset&&el.dataset.kind){const r=runs.find(x=>x.id===el.dataset.kind);if(r){const nr={...r,kind:el.value},{id:_i,...rc}=nr;runs=runs.map(x=>x.id===r.id?nr:x);await save('runs',r.id,rc);toast('Run type changed')}}});
 
 function parseFit(buf){
  const dv=new DataView(buf),hs=dv.getUint8(0),end=Math.min(buf.byteLength-2,hs+dv.getUint32(4,true));
- let p=hs;const defs={},out=[];
+ let p=hs;const defs={},out=[],recs=[];
  while(p<end){
   const h=dv.getUint8(p++);
   if(h&0x80){const d=defs[(h>>5)&3];if(!d)break;p+=d.size;continue}
@@ -492,8 +614,11 @@ function parseFit(buf){
    defs[loc]={g,le,f,size};continue}
   const d=defs[h&0xF];if(!d)break;
   if(d.g===18){const o={};d.f.forEach(f=>{const q=p+f.o;let v=null;if(f.s===4)v=dv.getUint32(q,d.le);else if(f.s===2)v=dv.getUint16(q,d.le);else if(f.s===1)v=dv.getUint8(q);o[f.n]=v});out.push(o)}
+  else if(d.g===20){const o={};d.f.forEach(f=>{const q=p+f.o;let v=null;if(f.s===4)v=dv.getUint32(q,d.le);else if(f.s===2)v=dv.getUint16(q,d.le);else if(f.s===1)v=dv.getUint8(q);o[f.n]=v});
+   const ts=o[253],di=o[5],al=(o[78]!=null&&o[78]!==0xFFFFFFFF)?o[78]/5-500:((o[2]!=null&&o[2]!==0xFFFF)?o[2]/5-500:null),hr=o[3]&&o[3]<255?o[3]:null;
+   if(ts!=null&&di!=null&&di!==0xFFFFFFFF&&al!=null)recs.push([ts,di/100,al,hr])}
   p+=d.size}
- return out}
+ out.recs=recs;return out}
 function crossType(o){const sp=o[5],sb=o[6];
  if(sp===15)return 'Water rowing';
  if(sp===2)return 'Cycling';
@@ -518,18 +643,20 @@ async function importFiles(){
  try{for(const f of fs){if(/\.zip$/i.test(f.name)){if(!(await ensureZip())){res.textContent='The zip reader did not load. Try again with a connection, or add .fit files directly.';return}
    const z=await JSZip.loadAsync(await f.arrayBuffer());for(const n of Object.keys(z.files)){if(/\.fit$/i.test(n)&&!z.files[n].dir)bufs.push([n,await z.files[n].async('arraybuffer')])}}
   else if(/\.fit$/i.test(f.name))bufs.push([f.name,await f.arrayBuffer()])}}catch(e){res.textContent='Could not read one of the files.';return}
- let added=0,added2=0,dup=0,other=0,bad=0;
+ let added=0,added2=0,dup=0,other=0,bad=0,upd=0;
  for(const [n,b] of bufs){let ss;try{ss=parseFit(b)}catch(e){bad++;continue}
   for(const o of ss){if(o[5]!==1&&o[2]!=null&&o[8]>0){const t=crossType(o);if(t){(await addCross(o,t))?added2++:dup++}else other++;continue}
    if(o[5]!==1||!(o[9]>0)||!(o[8]>0)||o[2]==null){other++;continue}
    const ts=o[2]+631065600,date=fd(new Date(ts*1000)),km=o[9]/100000,secs=o[8]/1000;
-   if(runs.some(r=>Math.abs(diff(r.date,date))<=1&&Math.abs(r.km-km)<.06&&Math.abs(r.secs-secs)<10)){dup++;continue}
+   let reps=null;if(km<=16&&ss.recs){try{const rr=detectReps(ss.recs);if(rr.length>=3)reps=rr.slice(0,14)}catch(_){}}
+   const ex=runs.find(r=>Math.abs(diff(r.date,date))<=1&&Math.abs(r.km-km)<.06&&Math.abs(r.secs-secs)<10);
+   if(ex){if(reps&&!(ex.reps&&ex.reps.length)){const nr={...ex,reps},{id:_i,...rc}=nr;runs=runs.map(x=>x.id===ex.id?nr:x);await save('runs',ex.id,rc);upd++}else dup++;continue}
    const iso=new Date(ts*1000).toISOString(),id='r_'+iso.slice(0,10).replace(/-/g,'')+'_'+iso.slice(11,16).replace(':','');
-   const rec={date,km:Math.round(km*100)/100,climb:o[22]!=null&&o[22]<65535?o[22]:0,secs:Math.round(secs),hr:o[16]&&o[16]<255?o[16]:0,route:'',notes:'',src:'garmin'};
+   const rec={date,km:Math.round(km*100)/100,climb:o[22]!=null&&o[22]<65535?o[22]:0,secs:Math.round(secs),hr:o[16]&&o[16]<255?o[16]:0,route:'',notes:'',src:'garmin'};if(reps)rec.reps=reps;
    runs=[...runs,{id,...rec}];added++;await save('runs',id,rec)}}
  renderList();
- res.textContent=`Added ${added} run${added===1?'':'s'}${added2?' and '+added2+' gym or cross-training session'+(added2===1?'':'s'):''}. Skipped ${dup} already saved${other?', '+other+' not runs':''}${bad?', '+bad+' unreadable':''}.`;
- if(added||added2)toast('Imported')}
+ res.textContent=`Added ${added} run${added===1?'':'s'}${added2?' and '+added2+' gym or cross-training session'+(added2===1?'':'s'):''}. ${upd?' Added hill rep data to '+upd+' session'+(upd===1?'':'s')+'.':''} Skipped ${dup} already saved${other?', '+other+' not runs':''}${bad?', '+bad+' unreadable':''}.`;
+ if(added||added2||upd)toast('Imported')}
 const SEEDRUNS=[];
 function persistLocal(){try{localStorage.setItem('et_data',JSON.stringify({runs,gym,state}))}catch(_){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem('et_data')||'null');if(d){runs=d.runs||[];gym=d.gym||[];state=d.state||{};return}}catch(_){}runs=SEEDRUNS.slice()}
@@ -560,7 +687,7 @@ async function doSave(){
    secs=(+$('#f-h').value||0)*3600+(+$('#f-m').value||0)*60+(+$('#f-s').value||0),hr=parseFloat($('#f-hr').value)||0;
   if(!date||!(km>0)||!(secs>0))return toast('Add a date, distance and time');
   const id='r_'+date.replace(/-/g,'')+'_'+Date.now().toString(36);
-  const rec={date,km,climb:cl,secs,hr,route:$('#f-route').value,notes:$('#f-notes').value.trim(),src:'app'};
+  const rec={date,km,climb:cl,secs,hr,route:$('#f-route').value,notes:$('#f-notes').value.trim(),src:'app'};{const kd=$('#f-kind').value;if(kd)rec.kind=kd}
   runs=[...runs,{id,...rec}];toast('Run saved');['f-km','f-cl','f-h','f-m','f-s','f-hr','f-notes'].forEach(i=>$('#'+i).value='');renderList();await save('runs',id,rec)}
  else{
   const date=$('#g-date').value,mins=parseFloat($('#g-min').value);
@@ -579,7 +706,7 @@ async function init(){
  const clear=()=>{clearTimeout(loadT);$('#banner').innerHTML=''};
  const subErr=e=>{clearTimeout(loadT);if(e&&e.code!=='unavailable')$('#banner').innerHTML='<div class="note">Saved data could not be loaded ('+esc(e.code)+').</div>'};
  const num=(x,k)=>+x[k]||0;
- db.collection('runs').onSnapshot(s=>{runs=s.docs.map(x=>{const v=x.data();return{id:x.id,date:v.date,km:num(v,'km'),climb:num(v,'climb'),secs:num(v,'secs'),hr:num(v,'hr'),route:v.route||'',notes:v.notes||''}}).filter(r=>r.date);if(!s.metadata.fromCache)clear();render()},subErr);
+ db.collection('runs').onSnapshot(s=>{runs=s.docs.map(x=>{const v=x.data();return{id:x.id,date:v.date,km:num(v,'km'),climb:num(v,'climb'),secs:num(v,'secs'),hr:num(v,'hr'),route:v.route||'',notes:v.notes||'',reps:v.reps||null,kind:v.kind||''}}).filter(r=>r.date);if(!s.metadata.fromCache)clear();render()},subErr);
  db.collection('gym').onSnapshot(s=>{gym=s.docs.map(x=>{const v=x.data();return{id:x.id,date:v.date,type:v.type||'Gym',mins:num(v,'mins'),rpe:num(v,'rpe')||6,notes:v.notes||'',hr:num(v,'hr'),src:v.src||''}}).filter(g=>g.date);render()},subErr);
  db.doc('state/settings').onSnapshot(s=>{state=s.exists?s.data():{};render()},subErr)}
 init();
