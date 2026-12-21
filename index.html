@@ -213,7 +213,7 @@ function adjust(w){
  return out}
 
 /* ---------- charts ---------- */
-function weeksList(){const last=mondayOf(today()),out=[];for(let m=BASE;m<=last;m=addDays(m,7))out.push(m);return out}
+function weeksList(){const last=mondayOf(today()),lim=addDays(today(),-364),out=[];for(let m=mondayOf(fromDate<lim?lim:fromDate);m<=last;m=addDays(m,7))out.push(m);return out}
 function planFor(mon){const w=Math.floor(diff(mon,START)/7)+1;if(w<1||w>25)return null;return PLAN.weeks[w-1]}
 function chart(o){
  const W=360,H=132,pl=32,pr=6,pt=8,pb=20;
@@ -316,7 +316,7 @@ function renderList(){
 function viewCharts(){
  const ms=weeksList(),cw=mondayOf(today());
  const sel=selWeek||cw,T=totals(sel);
- let h=`<div class="seg"><button data-r="12" class="${chartRange===12?'on':''}">Last 12 weeks</button><button data-r="0" class="${chartRange===0?'on':''}">Since 14 Sep</button></div>`;
+ let h=`<div class="seg"><button data-r="12" class="${chartRange===12?'on':''}">Last 12 weeks</button><button data-r="0" class="${chartRange===0?'on':''}">From ${shortD(fromDate)}</button></div>${chartRange===0?fromCtl():''}`;
  h+=`<div class="card"><span class="lbl">Week of ${shortD(sel)}${sel===cw?' (this week)':''}</span><div class="nums" style="margin-bottom:0"><div><b>${T.km.toFixed(1)}</b> km</div><div><b>${Math.round(T.cl)}</b> m</div><div><b>${hm(T.secs)}</b></div><div><b>${T.spd?T.spd.toFixed(1):'–'}</b> km/h</div><div><b>${T.hr?Math.round(T.hr):'–'}</b> bpm</div><div><b>${T.gym}</b> gym</div></div><div class="small muted">Tap any chart to pick a week. Grey ticks are the plan's targets.</div></div>`;
  CH.forEach(c=>{h+=`<div class="card"><h2>${c.title}</h2>${chart(c)}</div>`});
  $('#view').innerHTML=h}
@@ -454,25 +454,36 @@ const HM=[
  {k:'hr',n:'Heart rate',c:'var(--s2)',fmt:v=>Math.round(v)+' bpm',dp:0,u:'bpm',good:-1},
  {k:'vam',n:'Climb rate',c:'var(--s3)',fmt:v=>Math.round(v)+' m/h',dp:0,u:'m/h',good:1},
  {k:'t',n:'Time per rep',c:'var(--s4)',fmt:v=>mmss(v),dp:0,u:'s',good:-1}];
-let cmpKind='easy',cmpOn={spd:1,hr:1},cmpSmooth=false,cmpSel=null,hlSide='all',hlOn={spd:1,hr:1},hlSel=null;
+let cmpKind='easy',cmpOn={spd:1,hr:1},cmpSmooth=true,cmpCap=true,cmpSel=null,hlSide='all',hlOn={spd:1,hr:1},hlSel=null;
+let fromDate=(()=>{try{return localStorage.getItem('et_from')||BASE}catch(_){return BASE}})();
+function setFrom(d){fromDate=d;try{localStorage.setItem('et_from',d)}catch(_){}}
+function fromCtl(){
+ const ps=[['Last 4 weeks',addDays(today(),-28)],['Last 8 weeks',addDays(today(),-56)],['Plan start',START],['Since 14 Sep',BASE]];
+ return `<div class="card"><span class="lbl">Show from</span><div class="row" style="gap:8px;margin:6px 0 10px">${ps.map(([n,d])=>`<button class="chip${fromDate===d?'':' off'}" style="--c:var(--accent)" data-fp="${d}" aria-pressed="${fromDate===d}"><i></i>${n}</button>`).join('')}</div><div class="f" style="margin:0"><label for="g-from">Or pick a start date</label><input id="g-from" type="date" value="${fromDate}" max="${today()}"></div></div>`}
 function lineChart(o){
- const pts=o.pts,n=pts.length,W=360,H=200,pl=10,pr=10,pt=12,pb=22;
+ const pts=o.pts,n=pts.length,ser=o.series,pct=ser.length>1,W=360,H=210,pl=42,pr=10,pt=12,pb=22;
  const T=p=>pd(p.date).getTime(),t0=T(pts[0]),t1=T(pts[n-1]);
  const X=p=>n===1||t1===t0?(pl+W-pr)/2:pl+(W-pl-pr)*((T(p)-t0)/(t1-t0));
+ const sd=ser.map(se=>{const raw=pts.map(p=>p.v[se.k]),ok=raw.filter(v=>v!=null),m=Math.min(3,ok.length),base=ok.length?avg(ok.slice(0,m)):1;
+  const sm=raw.map((v,i)=>{if(v==null)return null;return avg(raw.slice(Math.max(0,i-2),i+1).filter(x=>x!=null))});
+  return{se,raw,sm:o.smooth?sm:raw,base}});
+ let lo,hi,B=0,tf=(v,d)=>v;
+ if(pct){const all=[];sd.forEach(d=>d.raw.concat(d.sm).forEach(v=>{if(v!=null)all.push(Math.abs((v/d.base-1)*100))}));
+  const mv=Math.max(...all,1);B=[5,10,15,20,25,30,40,50,75,100].find(x=>x>=mv*1.1)||100;lo=-B;hi=B;tf=(v,d)=>(v/d.base-1)*100}
+ else{const d=sd[0],ok=d.raw.filter(v=>v!=null),mn=Math.min(...ok),mx=Math.max(...ok),pad=(mx-mn)*.18||Math.max(.5,mn*.02);lo=mn-pad;hi=mx+pad}
+ const Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
  let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">`;
- [0,.5,1].forEach(f=>{const y=pt+(H-pt-pb)*f;s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`});
- s+=`<text x="${pl}" y="${pt-2}">higher</text><text x="${pl}" y="${H-pb-4}">lower</text>`;
- const ticks=n===1?[0]:[0,1/3,2/3,1];
- ticks.forEach((f,i)=>{const d=new Date(t0+(t1-t0)*f),x=pl+(W-pl-pr)*f;s+=`<text x="${x}" y="${H-4}" text-anchor="${i===0&&n>1?'start':i===ticks.length-1&&n>1?'end':'middle'}">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
- o.series.forEach(se=>{
-  const vals=pts.map(p=>p.v[se.k]),ok=vals.filter(v=>v!=null);if(!ok.length)return;
-  const mn=Math.min(...ok),mx=Math.max(...ok),pad=(mx-mn)*.08||1;
-  const Y=v=>pt+(H-pt-pb)*(1-(v-(mn-pad))/((mx+pad)-(mn-pad)));
-  let lv=vals;
-  if(o.smooth)lv=vals.map((v,i)=>{if(v==null)return null;const w=vals.slice(Math.max(0,i-2),i+1).filter(x=>x!=null);return avg(w)});
-  let seg=[];const flush=()=>{if(seg.length>1)s+=`<polyline class="ln" style="stroke:${se.c}" points="${seg.join(' ')}"/>`;seg=[]};
-  lv.forEach((v,i)=>{if(v==null){flush();return}seg.push(X(pts[i])+','+Y(v))});flush();
-  vals.forEach((v,i)=>{if(v==null)return;s+=`<circle class="dot" style="fill:${se.c};${o.smooth?'opacity:.55':''}" cx="${X(pts[i])}" cy="${Y(v)}" r="${o.sel===i?6:4}"/>`})});
+ const ticks=pct?[B,B/2,0,-B/2,-B]:[hi,(hi+lo)/2,lo];
+ ticks.forEach(v=>{const y=Y(v),zero=pct&&v===0;
+  s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"${zero?' style="stroke:var(--ink);opacity:.45;stroke-dasharray:4 3"':''}/>`;
+  s+=`<text x="${pl-5}" y="${y+3}" text-anchor="end">${pct?(v>0?'+':'')+(Math.round(v*10)/10)+'%':v.toFixed(sd[0].se.dp)}</text>`});
+ const tk=n===1?[0]:[0,1/3,2/3,1];
+ tk.forEach((f,i)=>{const d=new Date(t0+(t1-t0)*f),x=pl+(W-pl-pr)*f;s+=`<text x="${x}" y="${H-4}" text-anchor="${i===0&&n>1?'start':i===tk.length-1&&n>1?'end':'middle'}">${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
+ sd.forEach(d=>{
+  const seg=[];let cur=[];const flush=()=>{if(cur.length>1)seg.push(cur.join(' '));cur=[]};
+  d.sm.forEach((v,i)=>{if(v==null){flush();return}cur.push(X(pts[i])+','+Y(tf(v,d)))});flush();
+  seg.forEach(p=>{s+=`<polyline class="ln" style="stroke:${d.se.c};stroke-width:2.5" points="${p}"/>`});
+  d.raw.forEach((v,i)=>{if(v==null)return;s+=`<circle class="dot" style="fill:${d.se.c};${o.smooth?'opacity:.5':''}" cx="${X(pts[i])}" cy="${Y(tf(v,d))}" r="${o.sel===i?6:o.smooth?3:4}"/>`})});
  if(o.sel!=null&&pts[o.sel]){const x=X(pts[o.sel]);s+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`}
  pts.forEach((p,i)=>{const x=X(p),prev=i?X(pts[i-1]):x-30,next=i<n-1?X(pts[i+1]):x+30,w=Math.max(16,Math.min(x-prev,next-x));
   s+=`<rect x="${x-w/2}" y="0" width="${w}" height="${H-pb}" fill="transparent" data-${o.hit}="${i}"/>`});
@@ -484,20 +495,25 @@ function sumTable(pts,series){
  return rows?`<div style="overflow-x:auto"><table class="st"><thead><tr><th></th><th>Start</th><th>Now</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></div><div class="small muted">Start and Now are averages of the first and last 3 points once you have 6 or more.</div>`:''}
 function chips(list,on,attr){return `<div class="row" style="gap:8px;margin:2px 0 10px">${list.map(se=>`<button class="chip${on[se.k]?'':' off'}" style="--c:${se.c}" data-${attr}="${se.k}" aria-pressed="${!!on[se.k]}"><i></i>${esc(se.n)}</button>`).join('')}</div>`}
 function viewCompare(){
- const rs=runs.filter(r=>r.secs>0&&r.km>0).sort((a,b)=>a.date.localeCompare(b.date));
- const sel=cmpKind==='all'?rs:rs.filter(r=>runKind(r)===cmpKind);
+ const rs=runs.filter(r=>r.secs>0&&r.km>0&&r.date>=fromDate).sort((a,b)=>a.date.localeCompare(b.date));
+ let sel=cmpKind==='all'?rs:rs.filter(r=>runKind(r)===cmpKind),hidden=0;
+ if(cmpKind==='easy'&&cmpCap){const k=sel.filter(r=>!(r.hr>150));hidden=sel.length-k.length;sel=k}
  const pts=sel.map(r=>{const v={};CM.forEach(m=>{v[m.k]=m.f(r)});return{date:r.date,r,v}});
  const act=CM.filter(m=>cmpOn[m.k]);
- let h=`<div class="seg">${[['easy','Easy'],['hills','Hills'],['long','Long'],['all','All']].map(([k,n])=>`<button data-ck="${k}" class="${cmpKind===k?'on':''}">${n}</button>`).join('')}</div>`;
- h+=`<div class="card"><h2>Compare over time</h2><div class="small muted" style="margin-bottom:8px">Switch lines on and off. Each line is scaled to its own range, so you see its shape. Tap the chart for the real numbers.</div>${chips(CM,cmpOn,'cm')}`;
- if(pts.length<2)h+=`<div class="empty">${pts.length?'One run so far. Log one more and the lines will appear.':'No '+(cmpKind==='all'?'':KINDS[cmpKind].toLowerCase()+' ')+'runs yet.'}</div>`;
+ let h=fromCtl();
+ h+=`<div class="seg">${[['easy','Easy'],['hills','Hills'],['long','Long'],['all','All']].map(([k,n])=>`<button data-ck="${k}" class="${cmpKind===k?'on':''}">${n}</button>`).join('')}</div>`;
+ h+=`<div class="card"><h2>Compare over time</h2>${chips(CM,cmpOn,'cm')}`;
+ if(pts.length<2)h+=`<div class="empty">${pts.length?'One run in this range. Log another, or move the start date back.':'No '+(cmpKind==='all'?'':KINDS[cmpKind].toLowerCase()+' ')+'runs in this range.'}</div>`;
  else if(!act.length)h+='<div class="empty">Switch at least one line on.</div>';
- else{h+=lineChart({pts,series:act,sel:cmpSel,smooth:cmpSmooth,hit:'ci',label:'Comparison of '+act.map(a=>a.n).join(', ')+' over '+pts.length+' runs'});
+ else{
+  h+=`<div class="small muted" style="margin-bottom:6px">${act.length>1?'Lines show change from your starting level (the average of your first 3 runs here). Up means higher than at the start, so for heart rate down is better.':'Showing '+esc(act[0].n)+' in '+act[0].u+'.'}</div>`;
+  h+=lineChart({pts,series:act,sel:cmpSel,smooth:cmpSmooth,hit:'ci',label:'Comparison of '+act.map(a=>a.n).join(', ')+' over '+pts.length+' runs'});
   h+=`<div class="row sp" style="margin:6px 0 4px"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cm-smooth" style="width:20px;min-height:20px"${cmpSmooth?' checked':''}>Smooth (3-run average)</label><span class="small muted">${pts.length} runs</span></div>`;
   const p=pts[cmpSel!=null&&pts[cmpSel]?cmpSel:pts.length-1],r=p.r;
   h+=`<div class="gymrow"><b>${nice(r.date)}</b> · ${KINDS[runKind(r)]}<br>${r.km.toFixed(1)} km, ${Math.round(r.climb)} m, ${hm(r.secs)} · ${pace(r.secs,r.km)}/km · ${p.v.spd.toFixed(1)} km/h${r.hr?' · '+Math.round(r.hr)+' bpm · '+p.v.eff.toFixed(2)+' m/beat':''}</div>`;
   h+=sumTable(pts,act)}
- h+='<details style="border:0;padding:8px 0 0"><summary class="small">What efficiency means</summary><p class="small muted" style="margin:6px 0 0">Efficiency is how many metres you cover per heartbeat, with climbing counted as extra distance. If it rises, you are getting fitter: either faster at the same heart rate, or the same speed with a lower heart rate. Compare easy runs on similar routes for the cleanest read.</p></details></div>';
+ if(cmpKind==='easy')h+=`<div class="row sp" style="margin:10px 0 0"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cm-cap" style="width:20px;min-height:20px"${cmpCap?' checked':''}>Only runs at or under 150 bpm</label><span class="small muted">${cmpCap&&hidden?hidden+' hidden':''}</span></div><div class="small muted">This compares like with like. Your speed at the same heart rate is the number to watch.</div>`;
+ h+='<details style="border:0;padding:8px 0 0"><summary class="small">What efficiency means</summary><p class="small muted" style="margin:6px 0 0">Efficiency is how many metres you cover per heartbeat, with climbing counted as extra distance. If it rises, you are getting fitter: either faster at the same heart rate, or the same speed with a lower heart rate.</p></details></div>';
  /* hills */
  const hs=rs.filter(r=>runKind(r)==='hills'),withReps=hs.filter(r=>r.reps&&r.reps.length),noReps=hs.length-withReps.length;
  const rep=x=>({t:x[0],d:x[1],g:x[2],hr:x[3],mx:x[4],side:x[1]>=HILL_SPLIT?'long':'short'});
@@ -507,11 +523,12 @@ function viewCompare(){
  h+=`<div class="card"><h2>Hill reps</h2><div class="small muted" style="margin-bottom:8px">Each point is one hill session, averaged over its reps up the hill. Fitter means faster up with a lower heart rate.</div>`;
  h+=`<div class="seg" style="margin-bottom:10px">${[['all','Both sides'],['long','Long side'],['short','Short side']].map(([k,n])=>`<button data-hs="${k}" class="${hlSide===k?'on':''}">${n}</button>`).join('')}</div>`;
  h+=chips(HM,hlOn,'hm');
- if(!hp.length)h+=`<div class="empty">${hs.length?'No rep data yet.':'No hill sessions yet.'}</div>`;
+ if(!hp.length)h+=`<div class="empty">${hs.length?'No rep data yet.':'No hill sessions in this range yet.'}</div>`;
  else if(hp.length<2)h+='<div class="small muted" style="margin:6px 0">One session so far. After the next hill session the lines will appear.</div>';
  else if(!hact.length)h+='<div class="empty">Switch at least one line on.</div>';
- else h+=lineChart({pts:hp,series:hact,sel:hlSel,hit:'hi',label:'Hill rep trends over '+hp.length+' sessions'});
- if(noReps)h+=`<div class="note" style="margin:10px 0 0">${noReps} hill session${noReps===1?' has':'s have'} no rep data. Open Log, then Run, and import that session's Garmin file again to add it.</div>`;
+ else h+=lineChart({pts:hp,series:hact,sel:hlSel,smooth:false,hit:'hi',label:'Hill rep trends over '+hp.length+' sessions'});
+ if(noReps)h+=`<div class="note" style="margin:10px 0 0">${noReps} hill session${noReps===1?' has':'s have'} no rep data. Add the Garmin file for ${noReps===1?'it':'them'} below.</div>`;
+ h+=`<div style="margin-top:10px"><button class="ghost" id="hl-add" style="width:100%">Add rep data from Garmin files</button><input type="file" id="hl-files" accept=".zip,.fit" multiple hidden><div id="hl-res" class="small muted" style="white-space:pre-line;margin-top:6px"></div></div>`;
  if(hp.length){const i=hlSel!=null&&hp[hlSel]?hlSel:hp.length-1,p=hp[i];
   h+=`<div style="margin-top:12px"><span class="lbl">${nice(p.date)} · ${p.rp.length} rep${p.rp.length===1?'':'s'}</span>`;
   h+=`<table class="st" style="margin-top:6px"><thead><tr><th>Rep</th><th>Side</th><th>Time</th><th>Climb</th><th>HR</th><th></th></tr></thead><tbody>${p.rp.map(x=>{const oi=p.r.reps.findIndex(q=>q[0]===x.t&&q[1]===x.d&&q[3]===x.hr);return `<tr><td>${p.rp.indexOf(x)+1}</td><td>${x.side==='long'?'Long':'Short'}</td><td>${mmss(x.t)}</td><td>${Math.round(x.g)} m</td><td>${x.hr}/${x.mx}</td><td><button class="sm ghost" style="min-height:30px;padding:2px 8px" data-rm="${p.r.id}|${oi}" aria-label="Remove rep ${p.rp.indexOf(x)+1}">✕</button></td></tr>`}).join('')}</tbody></table><div class="small muted">HR shows average and highest. Remove a rep if it was a warm-up or cool-down climb.</div></div>`;
@@ -551,6 +568,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-log]')){prefill=el.dataset.log;logMode='run';location.hash='log';if($('#logform'))buildForm();return}
  if(el=q('[data-gym]')){prefill=el.dataset.gym;logMode='gym';e.preventDefault();location.hash='log';if($('#logform'))buildForm();return}
  if(el=q('[data-m]')){logMode=el.dataset.m;buildForm();return}
+ if(q('#hl-add')){$('#hl-files').click();return}
  if(el=q('[data-ck]')){cmpKind=el.dataset.ck;cmpSel=null;viewCompare();return}
  if(el=q('[data-cm]')){cmpOn={...cmpOn,[el.dataset.cm]:!cmpOn[el.dataset.cm]};viewCompare();return}
  if(el=q('[data-ci]')){cmpSel=+el.dataset.ci;viewCompare();return}
@@ -568,6 +586,7 @@ document.addEventListener('click',async e=>{
   const notes=G.ex.filter(x=>!x.chk).map(x=>{const e=(s.ex||{})[x.id]||{},n=tickN(e);return (n||e.kg>0)?(x.sn||x.n)+(e.kg>0?' '+fmtK(e.kg)+' kg':'')+(x.tick?' x'+n:' '+(e.t||[]).slice(0,x.s).map(v=>v||0).join('/')):null}).filter(Boolean).join(', ');
   const id='gp_'+gDate,rec={date:gDate,type:G.type,mins,rpe,notes,src:'plan'};
   gym=[...gym.filter(x=>x.id!==id),{id,...rec}];await save('gym',id,rec);toast('Added to your log');viewGym();return}
+ if(el=q('[data-fp]')){setFrom(el.dataset.fp);render();return}
  if(el=q('[data-r]')){chartRange=+el.dataset.r;viewCharts();return}
  if(el=q('[data-wk]')){selWeek=el.dataset.wk;viewCharts();return}
  if(q('#tired')){const w=curWeek();const st={...(state.tired||{})};st['w'+w]=!st['w'+w];state={...state,tired:st};render();await save('state','settings',{tired:st,routes:state.routes||{}});return}
@@ -586,10 +605,14 @@ document.addEventListener('change',async e=>{
  if(e.target.id!=='bk-file'||!e.target.files[0])return;const msg=$('#bk-msg');
  try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='eryri-trainer'||!Array.isArray(d.runs)||!Array.isArray(d.gym))throw 0;
   let nr=0,ng=0,nl=0;
-  for(const r of d.runs){if(r&&r.id&&r.date&&!runs.some(x=>x.id===r.id)){const {id,...rec}=r;runs=[...runs,r];await save('runs',id,rec);nr++}}
+  let nu=0;
+  for(const r of d.runs){if(!(r&&r.id&&r.date))continue;
+   const ex=runs.find(x=>x.id===r.id)||runs.find(x=>Math.abs(diff(x.date,r.date))<=1&&Math.abs(x.km-r.km)<.06&&Math.abs(x.secs-r.secs)<10);
+   if(ex){if(r.reps&&r.reps.length&&!(ex.reps&&ex.reps.length)){const nr2={...ex,reps:r.reps},{id:_i,...rc}=nr2;runs=runs.map(x=>x.id===ex.id?nr2:x);await save('runs',ex.id,rc);nu++}}
+   else{const {id,...rec}=r;runs=[...runs,r];await save('runs',id,rec);nr++}}
   for(const g of d.gym){if(g&&g.id&&g.date&&!gym.some(x=>x.id===g.id)){const {id,...rec}=g;gym=[...gym,g];await save('gym',id,rec);ng++}}
   if(d.state&&typeof d.state==='object'){nl=Object.keys(d.state.lifts||{}).filter(k=>!(state.lifts||{})[k]).length;const st={tired:{...(d.state.tired||{}),...(state.tired||{})},routes:{...(d.state.routes||{}),...(state.routes||{})},lifts:{...(d.state.lifts||{}),...(state.lifts||{})}};state={...state,...st};await save('state','settings',st)}
-  render();const m2=$('#bk-msg');if(m2)m2.textContent=`Restored ${nr} run${nr===1?'':'s'} and ${ng} workout${ng===1?'':'s'}${nl?' and '+nl+' gym plan day'+(nl===1?'':'s'):''}. Anything already here was kept.`}
+  render();const m2=$('#bk-msg');if(m2)m2.textContent=`Restored ${nr} run${nr===1?'':'s'} and ${ng} workout${ng===1?'':'s'}${nl?' and '+nl+' gym plan day'+(nl===1?'':'s'):''}. ${nu?' Added hill rep data to '+nu+' run'+(nu===1?'':'s')+'.':''} Anything already here was kept.`}
  catch(_){msg.textContent='That does not look like an Eryri Trainer backup file.'}
  e.target.value=''});
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='g-rpe')$('#rpev').textContent=el.value;
@@ -600,6 +623,9 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='g-rpe')$('#r
 document.addEventListener('change',async e=>{const el=e.target;
  if(el.id==='g-day'&&el.value){gDate=el.value;viewGym()}
  else if(el.id==='cm-smooth'){cmpSmooth=el.checked;viewCompare()}
+ else if(el.id==='cm-cap'){cmpCap=el.checked;cmpSel=null;viewCompare()}
+ else if(el.id==='g-from'&&el.value){setFrom(el.value);render()}
+ else if(el.id==='hl-files'&&el.files.length){await importFiles('#hl-files','#hl-res');el.value=''}
  else if(el.dataset&&el.dataset.kind){const r=runs.find(x=>x.id===el.dataset.kind);if(r){const nr={...r,kind:el.value},{id:_i,...rc}=nr;runs=runs.map(x=>x.id===r.id?nr:x);await save('runs',r.id,rc);toast('Run type changed')}}});
 
 function parseFit(buf){
@@ -635,8 +661,8 @@ async function addCross(o,t){
  const iso=new Date(ts*1000).toISOString(),id='g_'+iso.slice(0,10).replace(/-/g,'')+'_'+iso.slice(11,16).replace(':','');
  const rec={date,type:t,mins,rpe:est,notes:o[9]>0?(o[9]/100000).toFixed(1)+' km':'',hr,src:'garmin'};
  gym=[...gym,{id,...rec}];await save('gym',id,rec);return true}
-async function importFiles(){
- const fs=[...($('#f-files').files||[])],res=$('#impres');
+async function importFiles(inp,resSel){inp=inp||'#f-files';resSel=resSel||'#impres';const hillCtx=inp==='#hl-files',diag=[];
+ const fs=[...($(inp).files||[])],res=$(resSel);
  if(!fs.length)return toast('Choose a file first');
  res.textContent='Reading files...';
  const bufs=[];
@@ -650,12 +676,15 @@ async function importFiles(){
    const ts=o[2]+631065600,date=fd(new Date(ts*1000)),km=o[9]/100000,secs=o[8]/1000;
    let reps=null;if(km<=16&&ss.recs){try{const rr=detectReps(ss.recs);if(rr.length>=3)reps=rr.slice(0,14)}catch(_){}}
    const ex=runs.find(r=>Math.abs(diff(r.date,date))<=1&&Math.abs(r.km-km)<.06&&Math.abs(r.secs-secs)<10);
+   if(hillCtx&&km<=16&&(!!reps||runKind(ex||{date,km})==='hills'))diag.push(nice(date)+': '+(reps?reps.length+' hill reps found':'no hill reps found (needs 3 or more climbs of 18 m or more)'));
    if(ex){if(reps&&!(ex.reps&&ex.reps.length)){const nr={...ex,reps},{id:_i,...rc}=nr;runs=runs.map(x=>x.id===ex.id?nr:x);await save('runs',ex.id,rc);upd++}else dup++;continue}
    const iso=new Date(ts*1000).toISOString(),id='r_'+iso.slice(0,10).replace(/-/g,'')+'_'+iso.slice(11,16).replace(':','');
    const rec={date,km:Math.round(km*100)/100,climb:o[22]!=null&&o[22]<65535?o[22]:0,secs:Math.round(secs),hr:o[16]&&o[16]<255?o[16]:0,route:'',notes:'',src:'garmin'};if(reps)rec.reps=reps;
    runs=[...runs,{id,...rec}];added++;await save('runs',id,rec)}}
- renderList();
- res.textContent=`Added ${added} run${added===1?'':'s'}${added2?' and '+added2+' gym or cross-training session'+(added2===1?'':'s'):''}. ${upd?' Added hill rep data to '+upd+' session'+(upd===1?'':'s')+'.':''} Skipped ${dup} already saved${other?', '+other+' not runs':''}${bad?', '+bad+' unreadable':''}.`;
+ try{renderList()}catch(_){}
+ const msg=`Added ${added} run${added===1?'':'s'}${added2?' and '+added2+' gym or cross-training session'+(added2===1?'':'s'):''}. ${upd?' Added hill rep data to '+upd+' session'+(upd===1?'':'s')+'.':''} Skipped ${dup} already saved${other?', '+other+' not runs':''}${bad?', '+bad+' unreadable':''}.`+(diag.length?'\n'+diag.slice(0,10).join('\n'):'');
+ if(tab()==='compare')viewCompare();
+ {const r2=$(resSel);if(r2)r2.textContent=msg}
  if(added||added2||upd)toast('Imported')}
 const SEEDRUNS=[];
 function persistLocal(){try{localStorage.setItem('et_data',JSON.stringify({runs,gym,state}))}catch(_){}}
