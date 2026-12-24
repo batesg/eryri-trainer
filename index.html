@@ -438,7 +438,7 @@ function viewGym(){
 const KINDS={easy:'Easy',hills:'Hills',long:'Long',other:'Other'};
 const HILL_SPLIT=650;
 function planRow(date){return PLAN.plan.find(x=>x.d===date)||PLAN.plan.find(x=>Math.abs(diff(x.d,date))===1)}
-function runKind(r){if(r.kind&&KINDS[r.kind])return r.kind;const p=planRow(r.date);
+function runKind(r){if(r.kind&&KINDS[r.kind])return r.kind;if(r.reps&&r.reps.length>=3&&r.km<=16)return 'hills';const p=planRow(r.date);
  if(p&&p.t!=='RACE'){if(/hill/i.test(p.t))return 'hills';if(/long/i.test(p.t))return 'long';return 'easy'}
  if(r.reps&&r.reps.length>=5&&r.km<=12)return 'hills';if(r.km>=14)return 'long';return 'easy'}
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
